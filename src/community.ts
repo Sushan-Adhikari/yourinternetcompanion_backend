@@ -414,24 +414,26 @@ export class Community {
     });
     on('GET', '/posts/:id', c => this.showPost(this.post(c.me, c.id), c.me));
     on('DELETE', '/posts/:id', c => { const p = this.post(c.me, c.id); if (p.author !== c.me.id) throw new Problem('You can only delete your own posts.', '', 403); this.dropPost(p); });
+    // somebody answered: only the author's pages are told, so a busy post does not wake everybody
+    const touched = (p: PostDoc, me: Person) => { if (p.author !== me.id) this.o.send(p.author, { type: 'changed', what: 'feed' }); return this.showPost(p, me); };
     on('POST', '/posts/:id/like', c => {
       const p = this.post(c.me, c.id), liked = !p.likes.includes(c.me.id);
       p.likes = liked ? [...p.likes, c.me.id] : p.likes.filter(x => x !== c.me.id); s.put('posts', p);
       if (liked && this.once(c.me, `like ${p.id}`)) { this.did(c.me, 2); this.note(p.author, 'like', `liked your post “${short(p.text || p.poll?.question || 'a picture')}”`, c.me, `post/${p.id}`); }
-      return this.showPost(p, c.me);
+      return touched(p, c.me);
     });
     on('POST', '/posts/:id/comments', c => {
       const p = this.post(c.me, c.id), text = words(c.body.text, 'text', 300, 'Write something first.');
       if (p.comments.length >= 200) throw new Problem('This post has reached 200 comments.');
       p.comments = [...p.comments, { id: this.newId(), author: c.me.id, text, at: this.stamp() }]; s.put('posts', p); this.did(c.me, 5);
       this.note(p.author, 'comment', `commented: “${short(text)}”`, c.me, `post/${p.id}`);
-      return this.showPost(p, c.me);
+      return touched(p, c.me);
     });
     on('DELETE', '/posts/:id/comments/:comment', c => {
       const p = this.post(c.me, c.id), x = p.comments.find(y => y.id === c.second);
       if (x && x.author !== c.me.id && p.author !== c.me.id) throw new Problem('You can only delete your own comments.', '', 403);
       p.comments = p.comments.filter(y => y !== x); s.put('posts', p);
-      return this.showPost(p, c.me);
+      return touched(p, c.me);
     });
     on('POST', '/posts/:id/save', c => { this.post(c.me, c.id); c.me.saved = c.me.saved.includes(c.id) ? c.me.saved.filter(x => x !== c.id) : [...c.me.saved, c.id].slice(-300); this.save(c.me); return this.myself(c.me); });
     on('POST', '/posts/:id/hide', c => { this.post(c.me, c.id); c.me.hidden = [...c.me.hidden, c.id].slice(-300); this.save(c.me); });
@@ -448,7 +450,7 @@ export class Community {
       if (!o) throw missing('answer');
       if (p.poll!.options.some(x => x.votes.includes(c.me.id))) throw new Problem('You already voted.');
       o.votes = [...o.votes, c.me.id]; s.put('posts', p); this.did(c.me, 2);
-      return this.showPost(p, c.me);
+      return touched(p, c.me);
     });
     on('GET', '/stories', (c): Story[] => s.all<StoryDoc>('stories').filter(x => (x.at > now() - DAY || this.store.get<Person>('people', x.author)?.sample) && !this.apart(x.author, c.me.id)).sort((a, b) => b.at - a.at)
       .map(x => ({ id: x.id, author: this.author(x.author), image: x.image, at: x.at, isSeen: x.seen.includes(c.me.id) })));
@@ -547,7 +549,7 @@ export class Community {
     // running the site
     on('GET', '/admin/overview', (c): Overview => {
       const online = this.o.online(), { maintenance, registration, pictures } = this.settings(), all = s.all<Person>('people');
-      return { users: all.sort((a, b) => +a.sample - +b.sample || b.joined - a.joined).map((p): AdminUser => ({ ...this.user(p, c.me, online), suspended: p.suspended, warnings: p.warnings })),
+      return { users: all.sort((a, b) => +a.sample - +b.sample || b.joined - a.joined).map((p): AdminUser => ({ ...this.user(p, c.me, online), isAdmin: p.admin, suspended: p.suspended, warnings: p.warnings })),
         reports: s.all<ReportDoc>('reports').sort((a, b) => b.at - a.at).map(r => this.report(r)), verifications: all.filter(p => p.asked && !p.verified).map(p => ({ user: this.author(p.id), ...p.asked! })),
         settings: { maintenance, registration, pictures }, activeToday: all.filter(p => !p.sample && p.active > now() - DAY).length };
     }, 'admin');
@@ -623,7 +625,7 @@ export class Community {
     const me = this.store.get<Person>('people', to)!, like = p.hobbies.map(h => HOBBIES[h].name.toLowerCase()), both = p.hobbies.filter(h => me.hobbies.includes(h)).map(h => HOBBIES[h].name.toLowerCase()), idea = suggest(me.hobbies, 6)[before % 6];
     const text = before === 0 ? `Hi ${me.name.split(' ')[0]}! I'm a sample profile, so a program is writing this. ${both.length ? `We both like ${both.slice(0, 2).join(' and ')}.` : `I'm into ${like.slice(0, 2).join(' and ')}.`}`
       : before === 1 && idea ? `Have you tried ${idea.interest.name.toLowerCase()}? ${idea.because ? `People who like ${idea.because.toLowerCase()} often enjoy it.` : 'It is popular here.'}`
-      : `That is all a sample profile can say. To have a real chat, ask a friend to sign up, or open a second tab and join as somebody else.`;
+      : `That is all a sample profile can say. To have a real chat, ask a friend to sign up, or open the second tab offered in Messages.`;
     this.o.later(700, () => this.o.send(to, { type: 'typing', from: p.id }));
     this.o.later(2200, () => {
       if (!this.store.get('people', to) || !this.store.get('people', p.id) || this.apart(p.id, to)) return;

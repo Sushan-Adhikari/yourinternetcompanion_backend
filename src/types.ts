@@ -49,7 +49,7 @@ export interface Stats { interests: { name: Category; value: number }[]; days: {
 
 export interface Report { id: string; kind: 'post' | 'user' | 'comment'; about: string; author?: Author; reason: string; more: string; by: Author; at: number; status: 'pending' | 'resolved' | 'dismissed' }
 export interface PlatformSettings { maintenance: boolean; registration: boolean; pictures: boolean }
-export interface AdminUser extends User { suspended: boolean; warnings: number }
+export interface AdminUser extends User { isAdmin: boolean; suspended: boolean; warnings: number }
 export interface Overview { users: AdminUser[]; reports: Report[]; verifications: { user: Author; note: string; at: number }[]; settings: PlatformSettings; activeToday: number }
 export interface Status { settings: PlatformSettings; people: number; samples: number }
 export interface SearchResults { users: User[]; events: Event[]; circles: string[] }

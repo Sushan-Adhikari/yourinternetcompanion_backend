@@ -47,8 +47,8 @@ test('sign up, sign in, change and reset the password', async () => {
 
 test('sample profiles cannot be signed in to, and guessing is limited', async () => {
   const s = site();
-  assert.equal((await s.call(null, 'POST', '/auth/login', { username: 'sarah', key: '' })).status, 400);
-  assert.equal((await s.call(null, 'POST', '/auth/reset-password', { username: 'sarah', code: '', key: '1'.repeat(64) })).status, 400);
+  assert.equal((await s.call(null, 'POST', '/auth/login', { username: 'sarah.sample', key: '' })).status, 400);
+  assert.equal((await s.call(null, 'POST', '/auth/reset-password', { username: 'sarah.sample', code: '', key: '1'.repeat(64) })).status, 400);
   await s.join('Asha');
   let status = 0;
   for (let i = 0; i < 11; i++) status = (await s.call(null, 'POST', '/auth/login', { username: 'asha', key: 'f'.repeat(64) })).status;

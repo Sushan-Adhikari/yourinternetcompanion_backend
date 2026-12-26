@@ -12,7 +12,7 @@ const FIRST: { id: string; name: string; location: string; bio: string; likes: s
 ];
 
 export function seed(store: Store, now: number) {
-  const add = (id: string, name: string, more: Partial<Person>, days: number) => store.put('people', { ...blank(`s-${id}`, id, name, now - days * DAY), sample: true, isNew: false, coins: 0, ...more } as Person);
+  const add = (id: string, name: string, more: Partial<Person>, days: number) => store.put('people', { ...blank(`s-${id}`, `${id}.sample`, name, now - days * DAY), sample: true, isNew: false, coins: 0, ...more } as Person);
   FIRST.forEach((p, i) => add(p.id, p.name, { location: p.location, bio: p.bio, hobbies: p.likes.map(n => HOBBIES.findIndex(h => h.name === n)).sort((a, b) => a - b), tags: p.tags, circles: p.circles, verified: !!p.verified }, 40 - i));
   const crowd = peopleFile.map((p, i) => {
     const id = p.name.toLowerCase(), names = p.picks.map(h => HOBBIES[h].name);
@@ -46,7 +46,7 @@ export function seed(store: Store, now: number) {
 
   const event = (host: string, title: string, weekday: number, hour: number, location: string, image: string, category: string, text: string, going: number, i: number) => {
     const start = new Date(now); start.setHours(hour, 0, 0, 0); start.setDate(start.getDate() + ((weekday - start.getDay() + 7) % 7 || 7));
-    store.put('events', { id: `sample-event-${i}`, title, start: start.getTime(), location, image: `sample:${image}`, category, text, host: `s-${host}`, going: some(20 + i, going), weekly: true } as EventDoc);
+    store.put('events', { id: `sample-event-${i}`, title, start: start.getTime(), location, image: image && `sample:${image}`, category, text, host: `s-${host}`, going: some(20 + i, going), weekly: true } as EventDoc);
   };
   event('sarah', 'Golden Gate sunset photo walk', 6, 17, 'Baker Beach, San Francisco', 'dunes', 'Art', 'Join us for a golden hour session. Bring a tripod if you have one.', 12, 0);
   event('elara', 'React developers meetup', 3, 18, 'TechHub Downtown', 'desk', 'Tech', 'Discussing React Server Components, with time for questions at the end.', 19, 1);
