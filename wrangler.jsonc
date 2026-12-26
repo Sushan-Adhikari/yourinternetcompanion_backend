@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yourinternetcompanion",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  "vars": {
+    // web pages that may use this server, separated by spaces
+    "ALLOWED_ORIGINS": "https://sushan-adhikari.github.io http://localhost:3000",
+    // usernames that see the admin portal, separated by spaces: sign up with one before sharing the address
+    "ADMINS": "",
+    "SIGN_UPS_PER_HOUR": "10",
+    // "on" lets people add pictures. Only switch it on if somebody looks at the reports.
+    "PICTURES": "off"
+  }
+}

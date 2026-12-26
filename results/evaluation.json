@@ -1,0 +1,140 @@
+{
+ "survey": {
+  "people": 1010,
+  "usable": 844,
+  "development": 675,
+  "test": 169,
+  "hobbies": 32,
+  "picks_shown": 5
+ },
+ "chosen": {
+  "lambda": 100,
+  "matcher": "Common hobbies plus related ones"
+ },
+ "cross_validation": {
+  "lambda": {
+   "3": 0.565,
+   "10": 0.5674,
+   "30": 0.5732,
+   "100": 0.5766,
+   "300": 0.5724
+  },
+  "matcher": {
+   "Hobbies in common": 0.0466,
+   "Rare hobbies count more": 0.0611,
+   "Common hobbies plus related ones": 0.0695
+  }
+ },
+ "suggestions": {
+  "Random hobbies": {
+   "mean": 0.2868,
+   "ci": [
+    0.2669,
+    0.3071
+   ]
+  },
+  "Most popular hobbies": {
+   "mean": 0.5703,
+   "ci": [
+    0.54,
+    0.6014
+   ]
+  },
+  "This engine": {
+   "mean": 0.6087,
+   "ci": [
+    0.5807,
+    0.6364
+   ]
+  },
+  "Engine minus popular": {
+   "mean": 0.0384,
+   "ci": [
+    0.0209,
+    0.056
+   ]
+  }
+ },
+ "matches": {
+  "Random people": {
+   "hidden_hobbies": {
+    "mean": -0.0009,
+    "ci": [
+     -0.005,
+     0.0033
+    ]
+   },
+   "music_and_film": {
+    "mean": -0.0015,
+    "ci": [
+     -0.005,
+     0.0022
+    ]
+   }
+  },
+  "Hobbies in common": {
+   "hidden_hobbies": {
+    "mean": 0.0434,
+    "ci": [
+     0.0363,
+     0.0504
+    ]
+   },
+   "music_and_film": {
+    "mean": 0.0226,
+    "ci": [
+     0.0171,
+     0.0283
+    ]
+   }
+  },
+  "Rare hobbies count more": {
+   "hidden_hobbies": {
+    "mean": 0.0501,
+    "ci": [
+     0.0421,
+     0.0585
+    ]
+   },
+   "music_and_film": {
+    "mean": 0.0211,
+    "ci": [
+     0.0145,
+     0.0276
+    ]
+   }
+  },
+  "Common hobbies plus related ones": {
+   "hidden_hobbies": {
+    "mean": 0.0576,
+    "ci": [
+     0.0488,
+     0.067
+    ]
+   },
+   "music_and_film": {
+    "mean": 0.0318,
+    "ci": [
+     0.0245,
+     0.0397
+    ]
+   }
+  }
+ },
+ "chosen_minus_in_common": {
+  "hidden_hobbies": {
+   "mean": 0.0141,
+   "ci": [
+    0.0087,
+    0.0196
+   ]
+  },
+  "music_and_film": {
+   "mean": 0.0092,
+   "ci": [
+    0.0045,
+    0.0139
+   ]
+  }
+ }
+}
