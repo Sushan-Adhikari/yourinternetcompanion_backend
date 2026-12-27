@@ -14,6 +14,6 @@
     // "on" lets people add pictures. Only switch it on if somebody looks at the reports.
     "PICTURES": "off",
     // the public key of a Turnstile widget. Together with the secret TURNSTILE_SECRET it asks new people for a check
-    "TURNSTILE_SITE_KEY": ""
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHDiMmGZBCQggaoL"
   }
 }
