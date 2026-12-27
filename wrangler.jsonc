@@ -9,7 +9,7 @@
     // web pages that may use this server, separated by spaces
     "ALLOWED_ORIGINS": "https://sushan-adhikari.github.io http://localhost:3000",
     // usernames that see the admin portal, separated by spaces. Sign up first, then write your name here and deploy again
-    "ADMINS": "",
+    "ADMINS": "sushanadhikari",
     "SIGN_UPS_PER_HOUR": "10",
     // "on" lets people add pictures. Only switch it on if somebody looks at the reports.
     "PICTURES": "off",
