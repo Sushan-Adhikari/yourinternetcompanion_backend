@@ -91,3 +91,28 @@ test('only known sites may use the server, broken requests are refused, sign-ups
   for (let i = 0; i < 6 && last === 200; i++) last = (await call(null, 'POST', '/auth/register', { name: 'x', username: `extra${i}`, key })).status;
   assert.equal(last, 429);
 });
+
+test('with Turnstile, signing up needs a solved check', async () => {
+  // the keys Cloudflare publishes for tests: one always passes, one always fails
+  const folders: string[] = [], run = async (port: number, secret: string) => {
+    const at = mkdtempSync(join(tmpdir(), 'companion-')); folders.push(at);
+    const child = spawn('npx', ['wrangler', 'dev', '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--persist-to', at, '--var', 'TURNSTILE_SITE_KEY:1x00000000000000000000AA', '--var', `TURNSTILE_SECRET:${secret}`], { env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, detached: true, stdio: 'ignore' });
+    const api = `http://127.0.0.1:${port}/api/v1`;
+    for (let i = 0; i < 160; i++) { try { if ((await fetch(`${api}/status`)).ok) break; } catch { /* not yet */ } await new Promise(r => setTimeout(r, 250)); }
+    const join_ = async (username: string, human?: string) => { const r = await fetch(`${api}/auth/register`, { method: 'POST', body: JSON.stringify({ name: 'x', username, key, human }) }); return { status: r.status, body: await r.json() as any }; };
+    return { child, api, join: join_ };
+  };
+  const [passes, fails] = await Promise.all([run(8792, '1x0000000000000000000000000000000AA'), run(8793, '2x0000000000000000000000000000000AA')]);
+  try {
+    assert.equal((await (await fetch(`${passes.api}/status`)).json() as any).check, '1x00000000000000000000AA');
+    const none = await passes.join('nobody');
+    assert.deepEqual([none.status, none.body.field], [403, 'human']);
+    assert.equal((await passes.join('somebody', 'XXXX.DUMMY.TOKEN.XXXX')).status, 200);
+    assert.equal((await fails.join('program', 'XXXX.DUMMY.TOKEN.XXXX')).status, 403);
+    assert.equal((await (await fetch(`${fails.api}/status`)).json() as any).people, 0);
+    assert.equal((await call(null, 'GET', '/status')).body.check, undefined);
+  } finally {
+    for (const { child } of [passes, fails]) await new Promise(done => { child.on('exit', done); process.kill(-child.pid!, 'SIGINT'); });
+    for (const f of folders) rmSync(f, { recursive: true, force: true });
+  }
+});

@@ -273,3 +273,12 @@ test('the browser turns a password into the same key every time', async () => {
   assert.equal(a, b);
   assert.notEqual(a, c);
 });
+
+test('the setting names the admins, also people who signed up before', async () => {
+  const s = site({ admins: [] }), a = await s.join('Asha'), b = await s.join('Bikash');
+  assert.equal((await a.me()).isAdmin, false);
+  const later = new Community(s.store, { admins: ['asha'] }), who = async (token: string) => ((await later.handle({ method: 'GET', path: '/api/v1/auth/me', token })).body as Me).isAdmin;
+  assert.deepEqual([await who(a.token), await who(b.token)], [true, false]);
+  const without = new Community(s.store, { admins: ['bikash'] });
+  assert.equal(((await without.handle({ method: 'GET', path: '/api/v1/auth/me', token: a.token })).body as Me).isAdmin, false);
+});

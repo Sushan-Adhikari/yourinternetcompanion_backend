@@ -5,7 +5,7 @@ import { sha } from './crypto.ts';
 import { MemoryStore } from './memory.ts';
 import type { Live } from './types.ts';
 
-interface Env { HUB: DurableObjectNamespace<Hub>; ALLOWED_ORIGINS: string; ADMINS: string; SIGN_UPS_PER_HOUR: string; PICTURES: string }
+interface Env { HUB: DurableObjectNamespace<Hub>; ALLOWED_ORIGINS: string; ADMINS: string; SIGN_UPS_PER_HOUR: string; PICTURES: string; TURNSTILE_SITE_KEY?: string; TURNSTILE_SECRET?: string }
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const LARGEST = 420_000, DAY = 24 * 3600e3;
 
@@ -17,13 +17,31 @@ export default {
     if (origin && !known) return json({ message: 'This site may not use this server.' }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (!url.pathname.startsWith('/api/v1/')) return json({ message: 'This is the server behind YourInternetCompanion. The API is under /api/v1.' }, 404);
-    const reply = await env.HUB.get(env.HUB.idFromName('hub')).fetch(request);
+    const checks = !!(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET);
+    let reply: Response;
+    if (checks && request.method === 'POST' && url.pathname === '/api/v1/auth/register' && !(await human(request.clone() as Request, env))) reply = json({ field: 'human', message: 'The check that you are a person did not work. Please try again.' }, 403);
+    else reply = await env.HUB.get(env.HUB.idFromName('hub')).fetch(request);
     if (reply.webSocket) return reply;
+    if (checks && url.pathname === '/api/v1/status' && reply.ok) reply = json({ ...(await reply.json<object>()), check: env.TURNSTILE_SITE_KEY });
     const out = new Response(reply.body, reply);
     for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
     return out;
   },
 } satisfies ExportedHandler<Env>;
+
+/** Asks Cloudflare Turnstile whether a person solved the check on the sign-up page. */
+async function human(request: Request, env: Env) {
+  const body = await request.text(), secret = env.TURNSTILE_SECRET!;
+  if (body.length > 10_000) return false;
+  let token: unknown;
+  try { token = (JSON.parse(body) as { human?: unknown } | null)?.human; } catch { return false; }
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  const reply = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret, response: token, remoteip: request.headers.get('CF-Connecting-IP') ?? undefined }) });
+  const r = await reply.json<{ success?: boolean; action?: string; hostname?: string }>().catch(() => ({} as { success?: boolean; action?: string; hostname?: string }));
+  if (!r.success) return false;
+  if (secret.startsWith('1x0000')) return true; // the published test key has no real host name
+  return r.action === 'sign-up' && env.ALLOWED_ORIGINS.split(' ').some(o => new URL(o).hostname === r.hostname);
+}
 
 /** Reads from memory and writes every change through to SQLite. Pictures stay in SQLite only. */
 class SqlStore extends MemoryStore {

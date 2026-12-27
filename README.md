@@ -78,8 +78,8 @@ To use it with the app, set `{ "url": "http://localhost:8787" }` in the frontend
 
 | Command | What it does |
 |---|---|
-| `npm test` | The rules and the matching, 22 tests |
-| `npm run test:server` | Starts the real server and uses it over HTTP and WebSocket, 4 tests, including a restart |
+| `npm test` | The rules and the matching, 23 tests |
+| `npm run test:server` | Starts the real server and uses it over HTTP and WebSocket, 5 tests, including a restart |
 | `npm run types` | Type check |
 | `npm run check` | Repeats the evaluation on the survey |
 
@@ -90,9 +90,10 @@ It fits Cloudflare's free plan. Change the settings in [`wrangler.jsonc`](wrangl
 | Setting | Meaning |
 |---|---|
 | `ALLOWED_ORIGINS` | Web pages that may use the server |
-| `ADMINS` | Usernames that see the admin portal. Sign up with them before you share the address |
+| `ADMINS` | Usernames that see the admin portal. Sign up first, then write your username here and deploy again |
 | `SIGN_UPS_PER_HOUR` | New accounts per hour from one address |
 | `PICTURES` | `on` lets people add pictures. Only switch it on if somebody looks at the reports |
+| `TURNSTILE_SITE_KEY` | With a [Turnstile](https://www.cloudflare.com/products/turnstile/) key here and `npx wrangler secret put TURNSTILE_SECRET`, new people pass a short check that keeps programs out |
 
 ```sh
 npx wrangler login
@@ -116,7 +117,7 @@ Everything is under `/api/v1` and speaks JSON. Send the token from signing in as
 ## Safety
 
 - The browser turns a password into a key with PBKDF2 (210,000 rounds) and sends only that. The server keeps a salted hash of the key, and hashes of session tokens and recovery codes.
-- Every route checks who is asking. Sign-ups, wrong passwords, posts and messages have limits.
+- Signing up can ask for a Turnstile check. Every route checks who is asking. Sign-ups, wrong passwords, posts and messages have limits.
 - Messages are not end-to-end encrypted. Whoever runs the server could read them.
 - Deleting an account removes everything that person wrote. Accounts nobody uses for 60 days are removed too.
 

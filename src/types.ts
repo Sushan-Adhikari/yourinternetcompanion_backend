@@ -51,7 +51,11 @@ export interface Report { id: string; kind: 'post' | 'user' | 'comment'; about: 
 export interface PlatformSettings { maintenance: boolean; registration: boolean; pictures: boolean }
 export interface AdminUser extends User { isAdmin: boolean; suspended: boolean; warnings: number }
 export interface Overview { users: AdminUser[]; reports: Report[]; verifications: { user: Author; note: string; at: number }[]; settings: PlatformSettings; activeToday: number }
-export interface Status { settings: PlatformSettings; people: number; samples: number }
+export interface Status {
+  settings: PlatformSettings; people: number; samples: number;
+  /** The Turnstile site key, when signing up needs a check that a person is there. */
+  check?: string;
+}
 export interface SearchResults { users: User[]; events: Event[]; circles: string[] }
 
 /** Sent to open pages when something happens. */

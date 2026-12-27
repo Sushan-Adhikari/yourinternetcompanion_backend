@@ -127,6 +127,9 @@ export class Community {
       store.put('site', { id: 'settings', maintenance: false, registration: true, pictures: this.o.pictures } as Doc);
       seed(store, this.o.now());
     }
+    // the setting decides, so somebody can sign up first and be named afterwards
+    const { admins } = this.o;
+    if (admins !== 'first') for (const p of store.all<Person>('people')) if (!p.sample && p.admin !== admins.includes(p.username)) store.put('people', { ...p, admin: !p.admin } as Person);
   }
 
   /** Answers one request of the HTTP API. */

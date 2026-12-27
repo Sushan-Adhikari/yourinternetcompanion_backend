@@ -8,10 +8,12 @@
   "vars": {
     // web pages that may use this server, separated by spaces
     "ALLOWED_ORIGINS": "https://sushan-adhikari.github.io http://localhost:3000",
-    // usernames that see the admin portal, separated by spaces: sign up with one before sharing the address
+    // usernames that see the admin portal, separated by spaces. Sign up first, then write your name here and deploy again
     "ADMINS": "",
     "SIGN_UPS_PER_HOUR": "10",
     // "on" lets people add pictures. Only switch it on if somebody looks at the reports.
-    "PICTURES": "off"
+    "PICTURES": "off",
+    // the public key of a Turnstile widget. Together with the secret TURNSTILE_SECRET it asks new people for a check
+    "TURNSTILE_SITE_KEY": ""
   }
 }
